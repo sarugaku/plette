@@ -31,6 +31,8 @@ class Hash(DataModel):
         elif "sha256" in data:
             self.name = "sha256"
             self.digest = data["sha256"]
+        elif len(data) == 1:
+            self.name, self.digest = next(iter(data.items()))
 
     @classmethod
     def validate(cls, data):
@@ -52,7 +54,7 @@ class Hash(DataModel):
             name, value = value.split(":", 1)
         except ValueError:
             name = "sha256"
-        return cls(data={"name":name, "value": value})
+        return cls(data={name: value})
 
     def __eq__(self, other):
         if not isinstance(other, Hash):

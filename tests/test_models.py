@@ -17,6 +17,26 @@ def test_hash_from_line():
     h = models.Hash.from_line("md5:acbd18db4cc2f85cedef654fccc4a4d8")
     assert h.name == "md5"
     assert h.value == "acbd18db4cc2f85cedef654fccc4a4d8"
+    assert h.as_line() == "md5:acbd18db4cc2f85cedef654fccc4a4d8"
+
+
+@pytest.mark.parametrize("name", ["sha256", "sha512"])
+def test_hash_line_matches_computed_hash(name):
+    value = hashlib.new(name, b"foo")
+    computed = models.Hash.from_hash(value)
+    parsed = models.Hash.from_line(computed.as_line())
+    assert parsed.name == name
+    assert parsed.value == value.hexdigest()
+    assert parsed.as_line() == computed.as_line()
+    assert computed in [parsed]
+    assert parsed == models.Hash({name: value.hexdigest()})
+
+
+def test_hash_from_bare_digest_defaults_to_sha256():
+    digest = hashlib.sha256(b"foo").hexdigest()
+    parsed = models.Hash.from_line(digest)
+    assert parsed.as_line() == "sha256:" + digest
+    assert parsed == models.Hash({"sha256": digest})
 
 
 def test_hash_as_line():

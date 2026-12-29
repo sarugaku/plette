@@ -1,0 +1,1 @@
+Fix ``Hash.from_line()`` so parsed hashes round-trip through ``as_line()`` and compare equal to equivalent lockfile and computed hashes.
